@@ -1,0 +1,52 @@
+table pbi-practice
+	lineageTag: 0f463548-6710-48dd-8c54-5a4f33ced78e
+
+	measure 'Total Revenue' = SUM('pbi-practice'[amount])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: f40ad731-43c4-45d1-9e56-01dc8df2194b
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: aba61258-d689-4e4b-9483-ca062772a9fc
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer
+		dataType: string
+		lineageTag: 811d5947-ddc4-4d67-aca9-1b8d2763bbb1
+		summarizeBy: none
+		sourceColumn: customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: e886f0d2-c7fe-4bb4-a983-04322f7ed902
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition pbi-practice = m
+		mode: import
+		source =
+				let
+				  Source = Folder.Files("C:\Users\User\Downloads\PRACTICE\pbi-practice"),
+				    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Name], "sales")),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Content"}),
+				    Content = #"Removed Other Columns"{0}[Content],
+				    #"Imported CSV" = Csv.Document(Content,[Delimiter=",", Columns=3, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"order_id", Int64.Type}, {"customer", type text}, {"amount", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
