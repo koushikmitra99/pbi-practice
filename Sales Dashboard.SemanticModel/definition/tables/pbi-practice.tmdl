@@ -36,13 +36,15 @@ table pbi-practice
 		mode: import
 		source =
 				let
-				  Source = Folder.Files("C:\Users\User\Downloads\PRACTICE\pbi-practice"),
-				    #"Filtered Rows" = Table.SelectRows(Source, each Text.Contains([Name], "sales")),
-				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Content"}),
-				    Content = #"Removed Other Columns"{0}[Content],
-				    #"Imported CSV" = Csv.Document(Content,[Delimiter=",", Columns=3, Encoding=1252, QuoteStyle=QuoteStyle.None]),
-				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"order_id", Int64.Type}, {"customer", type text}, {"amount", type number}})
+				    Source = Csv.Document(
+				        Web.Contents("https://raw.githubusercontent.com/koushikmitra99/pbi-practice/main/sales.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.None]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Promoted Headers",
+				        {{"order_id", Int64.Type}, {"customer", type text}, {"amount", type number}}
+				    )
 				in
 				    #"Changed Type"
 
